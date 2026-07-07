@@ -1,0 +1,182 @@
+<!doctype html>
+<html lang="pl">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>CRM V2</title>
+    <link rel="stylesheet" href="/static/styles.css">
+  </head>
+  <body>
+    <aside class="sidebar">
+      <a class="brand" href="/">
+        <span class="brand-mark">C2</span>
+        <span>
+          <strong>CRM V2</strong>
+          <small>Pipeline sprzedazy</small>
+        </span>
+      </a>
+      <nav class="nav" aria-label="Nawigacja">
+        <button class="nav-item active" data-tab="pipeline">Kanban</button>
+        <button class="nav-item" data-tab="companies">Firmy</button>
+        <button class="nav-item" data-tab="contacts">Kontakty</button>
+        <button class="nav-item" data-tab="tasks">Zadania</button>
+        <button class="nav-item" data-tab="activity">Aktywnosc</button>
+      </nav>
+    </aside>
+
+    <main class="shell">
+      <header class="topbar">
+        <div>
+          <p class="eyebrow">CRM podobny do widoku Bitrix24</p>
+          <h1>Deale, klienci i zadania w jednym miejscu</h1>
+        </div>
+        <div class="toolbar">
+          <input id="search" type="search" placeholder="Szukaj dealu, firmy, kontaktu">
+          <button class="primary" id="refreshBtn" type="button">Odswiez</button>
+        </div>
+      </header>
+
+      <section class="stats" aria-label="Podsumowanie">
+        <article>
+          <span>Pipeline</span>
+          <strong id="statPipeline">0 PLN</strong>
+        </article>
+        <article>
+          <span>Wazony pipeline</span>
+          <strong id="statWeighted">0 PLN</strong>
+        </article>
+        <article>
+          <span>Otwarte deale</span>
+          <strong id="statOpenDeals">0</strong>
+        </article>
+        <article>
+          <span>Zadania po terminie</span>
+          <strong id="statOverdue">0</strong>
+        </article>
+      </section>
+
+      <section id="pipeline" class="tab-panel active">
+        <div class="workband">
+          <form id="dealForm" class="inline-form">
+            <label>
+              Nazwa dealu
+              <input name="title" required placeholder="np. Wdrozenie CRM">
+            </label>
+            <label>
+              Wartosc
+              <input name="value" type="number" min="0" step="100" placeholder="25000">
+            </label>
+            <label>
+              Etap
+              <select name="stage_id" id="dealStage" required></select>
+            </label>
+            <label>
+              Firma
+              <select name="company_id" id="dealCompany"></select>
+            </label>
+            <label>
+              Kontakt
+              <select name="contact_id" id="dealContact"></select>
+            </label>
+            <label>
+              Wlasciciel
+              <input name="owner" placeholder="Handlowiec">
+            </label>
+            <button class="primary" type="submit">Dodaj deal</button>
+          </form>
+        </div>
+        <div id="kanban" class="kanban" aria-label="Tablica deali"></div>
+      </section>
+
+      <section id="companies" class="tab-panel">
+        <div class="split">
+          <form id="companyForm" class="panel-form">
+            <h2>Nowa firma</h2>
+            <label>Nazwa <input name="name" required></label>
+            <label>NIP <input name="nip"></label>
+            <label>Email <input name="email" type="email"></label>
+            <label>Telefon <input name="phone"></label>
+            <label>WWW <input name="website"></label>
+            <label>Miasto <input name="city"></label>
+            <button class="primary" type="submit">Dodaj firme</button>
+          </form>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Firma</th><th>Kontakt</th><th>Miasto</th><th></th></tr></thead>
+              <tbody id="companyRows"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <section id="contacts" class="tab-panel">
+        <div class="split">
+          <form id="contactForm" class="panel-form">
+            <h2>Nowy kontakt</h2>
+            <label>Imie <input name="first_name" required></label>
+            <label>Nazwisko <input name="last_name" required></label>
+            <label>Email <input name="email" type="email"></label>
+            <label>Telefon <input name="phone"></label>
+            <label>Firma <select name="company_id" id="contactCompany"></select></label>
+            <label>Stanowisko <input name="position"></label>
+            <button class="primary" type="submit">Dodaj kontakt</button>
+          </form>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Kontakt</th><th>Firma</th><th>Telefon</th><th></th></tr></thead>
+              <tbody id="contactRows"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <section id="tasks" class="tab-panel">
+        <div class="split">
+          <form id="taskForm" class="panel-form">
+            <h2>Nowe zadanie</h2>
+            <label>Tytul <input name="title" required></label>
+            <label>Deal <select name="deal_id" id="taskDeal"></select></label>
+            <label>Kontakt <select name="contact_id" id="taskContact"></select></label>
+            <label>Termin <input name="due_date" type="date"></label>
+            <label>Priorytet
+              <select name="priority">
+                <option value="normal">Normalny</option>
+                <option value="high">Wysoki</option>
+                <option value="low">Niski</option>
+              </select>
+            </label>
+            <label>Wlasciciel <input name="owner"></label>
+            <button class="primary" type="submit">Dodaj zadanie</button>
+          </form>
+          <div id="taskList" class="task-list"></div>
+        </div>
+      </section>
+
+      <section id="activity" class="tab-panel">
+        <div id="activityList" class="activity-list"></div>
+      </section>
+    </main>
+
+    <dialog id="dealDialog">
+      <form method="dialog" class="dialog-body">
+        <button class="icon-button close" value="cancel" aria-label="Zamknij">x</button>
+        <h2 id="dialogTitle"></h2>
+        <div class="dialog-grid">
+          <label>Etap <select id="editStage"></select></label>
+          <label>Wartosc <input id="editValue" type="number" min="0" step="100"></label>
+          <label>Prawdopodobienstwo <input id="editProbability" type="number" min="0" max="100"></label>
+          <label>Termin <input id="editExpectedClose" type="date"></label>
+          <label class="wide">Opis <textarea id="editDescription" rows="3"></textarea></label>
+          <label class="wide">Notatka <textarea id="noteBody" rows="3"></textarea></label>
+        </div>
+        <menu>
+          <button id="deleteDealBtn" class="danger" type="button">Usun deal</button>
+          <button id="saveDealBtn" class="primary" type="button">Zapisz zmiany</button>
+          <button id="addNoteBtn" type="button">Dodaj notatke</button>
+        </menu>
+      </form>
+    </dialog>
+
+    <script src="/static/app.js"></script>
+  </body>
+</html>
